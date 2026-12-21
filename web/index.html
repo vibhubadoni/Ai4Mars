@@ -198,7 +198,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <div id="panorama" class="absolute inset-0"></div>
 
             <!-- Toggleable Segmentation Polygon Overlay (SVG) -->
-            <svg id="segmentation-svg-overlay" viewBox="0 0 1200 700" preserveAspectRatio="none" class="absolute inset-0 w-full h-full pointer-events-none transition-opacity duration-state-change ease-state-change" style="opacity: 0.48;" aria-hidden="true">
+            <svg id="segmentation-svg-overlay" style="display:none" viewBox="0 0 1200 700" preserveAspectRatio="none" class="absolute inset-0 w-full h-full pointer-events-none transition-opacity duration-state-change ease-state-change" style="opacity: 0.48;" aria-hidden="true">
               <!-- NULL (Sky / Horizon Occlusion) -->
               <polygon points="0,0 1200,0 1200,210 920,198 640,215 340,192 0,205" fill="#46474A" fill-opacity="0.45"></polygon>
               <!-- Bedrock Outcrop (Mid-left & Center Ridge) -->
@@ -218,7 +218,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <div id="reticle-grid-layer" class="absolute inset-0 reticle-grid pointer-events-none"></div>
 
             <!-- Detected Region Bounding Callouts -->
-            <div id="region-callouts-layer" class="absolute inset-0 pointer-events-none">
+            <div id="region-callouts-layer" class="absolute inset-0 pointer-events-none" style="display:none">
               <div class="absolute left-[26%] top-[56%] border border-primary/80 bg-surface-container-lowest/85 px-1.5 py-0.5 rounded-sm">
                 <span class="font-mono text-mono-sm text-primary tabular-nums" data-design-text-token="mono-sm">R-04 · BIG ROCK · 96.4%</span>
               </div>

@@ -22,12 +22,12 @@ let viewer = null;
 let sphereCanvas = null; // equirectangular 8192x4096 (or scaled)
 
 function buildSphere(img) {
-  const W = 8192, H = 4096;
+  const W = 6144, H = 3072;
   const c = document.createElement("canvas");
   c.width = W; c.height = H;
   const ctx = c.getContext("2d");
   const bandH = Math.round((img.naturalHeight / img.naturalWidth) * W);
-  const top = Math.round(H * 0.15); // sky extension
+  const top = Math.round(H * 0.30); // sky extension
   // sky: stretch top rows upward with a soft haze gradient
   ctx.drawImage(img, 0, 0, img.naturalWidth, 24, 0, 0, W, top + 24);
   const skyGrad = ctx.createLinearGradient(0, 0, 0, top + 24);
@@ -54,16 +54,15 @@ function initPano() {
   img.crossOrigin = "anonymous";
   img.onload = () => {
     sphereCanvas = buildSphere(img);
-    sphereCanvas.toBlob((blob) => {
-      viewer = pannellum.viewer("panorama", {
+    viewer = pannellum.viewer("panorama", {
         type: "equirectangular",
-        panorama: URL.createObjectURL(blob),
+        panorama: sphereCanvas.toDataURL("image/jpeg", 0.88),
         autoLoad: true,
         compass: true,
         hfov: 68,
         minHfov: 30,
         maxHfov: 110,
-        pitch: -8,
+        pitch: -4,
         yaw: 0,
         mouseZoom: true,
         showZoomCtrl: false,
@@ -71,7 +70,6 @@ function initPano() {
       });
       viewer.on("load", updateHud);
       setInterval(updateHud, 200);
-    }, "image/jpeg", 0.88);
   };
   img.src = PANO_SRC;
 }
@@ -96,7 +94,7 @@ function captureView() {
   const cropW = (hfov / 360) * W * 0.8;
   const cropH = cropW;
   const cx = ((yaw + 180) / 360) * W;
-  const cy = ((90 - pitch) / 180) * H;
+  const cy = Math.min(H - cropH / 2, Math.max(cropH / 2, ((90 - pitch) / 180) * H));
   const ctx = captureCanvas.getContext("2d");
   for (const dx of [-W, 0, W]) {
     ctx.drawImage(sphereCanvas, cx - cropW / 2 + dx, cy - cropH / 2,
@@ -164,7 +162,7 @@ document.getElementById("pano-zoom-in")
 document.getElementById("pano-zoom-out")
   ?.addEventListener("click", () => viewer && viewer.setHfov(viewer.getHfov() + 12, true));
 document.getElementById("pano-reset")
-  ?.addEventListener("click", () => viewer && viewer.lookAt(-8, 0, 68, true));
+  ?.addEventListener("click", () => viewer && viewer.lookAt(-4, 0, 68, true));
 document.getElementById("toggle-mask-btn")?.addEventListener("click", () => {
   const o = document.getElementById("segmentation-svg-overlay");
   if (o) o.style.opacity = o.style.opacity === "0" ? "0.48" : "0";
