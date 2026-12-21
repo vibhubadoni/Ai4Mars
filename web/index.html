@@ -4,32 +4,100 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ai4Mars — Rover Terrain Segmentation</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.css">
 <link rel="stylesheet" href="styles.css">
 </head>
-<body>
-<header>
-  <h1>Ai4Mars — Rover Terrain Segmentation</h1>
-  <p>Look around the Mars panorama, capture a rover view, and segment the
-     terrain into soil, bedrock, sand and big rock.</p>
-  <p id="model-status" class="status">Model: not trained yet — training code is in <code>training/</code>.</p>
-</header>
-<main>
-  <section>
-    <h2>1. Panorama</h2>
-    <div id="panorama" class="panel">Panorama viewer lands here (stage 2).</div>
-    <label>Load a panorama image <input type="file" id="pano-file" accept="image/*"></label>
-  </section>
-  <section>
-    <h2>2. Segmentation</h2>
-    <div class="panel">
-      <canvas id="capture" width="512" height="512"></canvas>
-      <canvas id="mask" width="512" height="512"></canvas>
+<body data-design="a">
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">◉</div>
+    <div>
+      <h1>MARS ROVER <span>MISSION CONTROL</span></h1>
+      <p>Terrain segmentation · Curiosity · Rocknest panorama</p>
     </div>
-    <button id="segment" disabled>Capture &amp; segment</button>
-    <ul id="legend"></ul>
-    <p id="hazard"></p>
+  </div>
+  <div class="top-meta">
+    <span class="pill ok">● SYSTEM ONLINE</span>
+    <span class="pill" id="clock">--:--:-- UTC</span>
+    <span class="pill warn" id="model-pill">MODEL: DEMO MODE</span>
+  </div>
+  <nav class="design-switch" aria-label="Design mockups">
+    <span>Mockup</span>
+    <button data-design-btn="a" class="active">A · Mission Control</button>
+    <button data-design-btn="b">B · Clean Science</button>
+    <button data-design-btn="c">C · Immersive HUD</button>
+  </nav>
+</header>
+
+<main class="layout">
+  <section class="stage card">
+    <div class="stage-head">
+      <div>
+        <h2>360° Panorama — drag to look around</h2>
+        <p>Curiosity Mastcam, Rocknest (NASA/JPL-Caltech/MSSS). Centre the terrain you want analysed, then capture.</p>
+      </div>
+      <div class="view-readout">
+        <span>Yaw <b id="yaw">0°</b></span>
+        <span>Pitch <b id="pitch">0°</b></span>
+        <span>FOV <b id="fov">90°</b></span>
+      </div>
+    </div>
+    <div id="panorama">
+      <div class="reticle" aria-hidden="true"></div>
+      <div class="capture-frame" aria-hidden="true"><span>capture region</span></div>
+    </div>
+    <div class="stage-actions">
+      <button id="capture" class="primary">◎ Capture &amp; segment this view</button>
+      <label class="upload">Upload image instead
+        <input type="file" id="upload" accept="image/*" hidden>
+      </label>
+      <span class="hint">Tip: aim slightly down at the ground in front of the rover — that is what the model was trained on.</span>
+    </div>
   </section>
+
+  <aside class="panel card">
+    <div class="tabs">
+      <button class="active">Terrain</button>
+      <button disabled title="Coming later">Navigation</button>
+      <button disabled title="Coming later">Science</button>
+    </div>
+
+    <h3>Terrain Analysis</h3>
+    <div class="donut-wrap">
+      <canvas id="donut" width="150" height="150"></canvas>
+      <div class="donut-centre"><b id="safe-pct">—</b><span>Safe terrain</span></div>
+      <ul id="legend"></ul>
+    </div>
+
+    <h3>Navigation Assessment</h3>
+    <div id="hazard" class="hazard unknown">
+      <b id="hazard-title">No capture yet</b>
+      <p id="hazard-text">Capture a view from the panorama and the terrain breakdown will appear here.</p>
+    </div>
+
+    <h3>Captured view → Segmentation mask</h3>
+    <div class="pair">
+      <figure><canvas id="capture-canvas" width="512" height="512"></canvas><figcaption>Captured image</figcaption></figure>
+      <figure><canvas id="mask-canvas" width="512" height="512"></canvas><figcaption>Segmentation mask</figcaption></figure>
+    </div>
+    <label class="overlay-toggle">
+      <input type="checkbox" id="overlay"> Overlay mask on image
+      <input type="range" id="opacity" min="10" max="90" value="55">
+    </label>
+    <p class="demo-note" id="demo-note">
+      Demo mode: the mask is a colour-heuristic placeholder so the UI can be
+      judged end-to-end. It will be replaced by the DeepLabV3 ONNX model
+      loaded from Hugging Face (<code>vibhubadoni/marssegmentation</code>).
+    </p>
+  </aside>
 </main>
+
+<footer>
+  Panorama: NASA/JPL-Caltech/Malin Space Science Systems (PIA16453) ·
+  Model: DeepLabV3-ResNet50 trained on AI4Mars · Classes: soil, bedrock, sand, big rock
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
