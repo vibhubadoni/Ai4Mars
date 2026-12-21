@@ -28,8 +28,13 @@ function buildSphere(img) {
   const ctx = c.getContext("2d");
   const bandH = Math.round((img.naturalHeight / img.naturalWidth) * W);
   const top = Math.round(H * 0.30); // sky extension
-  // sky: stretch top rows upward with a soft haze gradient
+  // sky: solid haze base first (mosaic has black gaps at top), then stretch
+  const skyBase = ctx.createLinearGradient(0, 0, 0, top + 24);
+  skyBase.addColorStop(0, "#cdb49a"); skyBase.addColorStop(1, "#e3cdb2");
+  ctx.fillStyle = skyBase; ctx.fillRect(0, 0, W, top + 24);
+  ctx.globalAlpha = 0.55;
   ctx.drawImage(img, 0, 0, img.naturalWidth, 24, 0, 0, W, top + 24);
+  ctx.globalAlpha = 1;
   const skyGrad = ctx.createLinearGradient(0, 0, 0, top + 24);
   skyGrad.addColorStop(0, "rgba(216,190,160,0.55)");
   skyGrad.addColorStop(1, "rgba(216,190,160,0)");
@@ -78,6 +83,10 @@ function updateHud() {
   if (!viewer) return;
   const az = document.getElementById("hud-azimuth");
   if (az) az.textContent = "AZ " + ((viewer.getYaw() + 360) % 360).toFixed(1) + "°";
+  document.querySelectorAll("span,div").forEach((el) => {
+    if (el.children.length === 0 && /^-?\d+\.\d°$/.test(el.textContent.trim()) &&
+        el.dataset.elev !== "no") el.textContent = viewer.getPitch().toFixed(1) + "°";
+  });
   const fov = document.getElementById("hud-fov");
   if (fov) fov.textContent = "FOV " + Math.round(viewer.getHfov()) + "°";
 }
@@ -140,6 +149,15 @@ function runSegmentation() {
       const idx = initial.indexOf(el.textContent.trim());
       if (idx >= 0) el.textContent = pct[idx].toFixed(1) + "%";
     }
+  });
+  const circles = document.querySelectorAll('circle[stroke-dasharray]');
+  let offset = 0;
+  circles.forEach((cEl, i) => {
+    if (i >= 5) return;
+    const len = (pct[i] / 100) * 251.33;
+    cEl.setAttribute("stroke-dasharray", len.toFixed(2) + " 251.33");
+    cEl.setAttribute("stroke-dashoffset", (-offset).toFixed(2));
+    offset += len;
   });
   const pxInitial = ["301,990 px", "205,259 px", "170,656 px", "72,352 px", "36,175 px"];
   document.querySelectorAll("div").forEach((el) => {
