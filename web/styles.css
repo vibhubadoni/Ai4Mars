@@ -1,0 +1,7 @@
+body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 960px; padding: 0 1rem; background: #14100e; color: #f3e9e2; }
+.panel { display: flex; gap: 1rem; flex-wrap: wrap; background: #211a16; border: 1px solid #4a382c; border-radius: 8px; padding: 1rem; min-height: 200px; align-items: center; justify-content: center; }
+canvas { max-width: 100%; height: auto; background: #000; }
+.status { color: #e8a87c; }
+button { padding: 0.6rem 1.2rem; margin-top: 1rem; }
+#legend { list-style: none; padding: 0; display: flex; gap: 1rem; }
+.swatch { display: inline-block; width: 14px; height: 14px; margin-right: 6px; vertical-align: -2px; }

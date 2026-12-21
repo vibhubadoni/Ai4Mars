@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ai4Mars — Rover Terrain Segmentation</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <h1>Ai4Mars — Rover Terrain Segmentation</h1>
+  <p>Look around the Mars panorama, capture a rover view, and segment the
+     terrain into soil, bedrock, sand and big rock.</p>
+  <p id="model-status" class="status">Model: not trained yet — training code is in <code>training/</code>.</p>
+</header>
+<main>
+  <section>
+    <h2>1. Panorama</h2>
+    <div id="panorama" class="panel">Panorama viewer lands here (stage 2).</div>
+    <label>Load a panorama image <input type="file" id="pano-file" accept="image/*"></label>
+  </section>
+  <section>
+    <h2>2. Segmentation</h2>
+    <div class="panel">
+      <canvas id="capture" width="512" height="512"></canvas>
+      <canvas id="mask" width="512" height="512"></canvas>
+    </div>
+    <button id="segment" disabled>Capture &amp; segment</button>
+    <ul id="legend"></ul>
+    <p id="hazard"></p>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
